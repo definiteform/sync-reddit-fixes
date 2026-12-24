@@ -1,3 +1,9 @@
+## [1.1.0-dev.1](https://github.com/definiteform/sync-reddit-fixes/compare/v1.0.1...v1.1.0-dev.1) (2026-12-24)
+
+### ✨ New Features
+
+* Open YouTube links in the YouTube app ([ec189fa](https://github.com/definiteform/sync-reddit-fixes/commit/ec189facae02ef48aceb4a82261dac0e32ce2048))
+
 ## [1.0.1](https://github.com/definiteform/sync-reddit-fixes/compare/v1.0.0...v1.0.1) (2026-11-03)
 
 ### 🐛 Bug Fixes

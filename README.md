@@ -2,7 +2,8 @@
 
 ReVanced patches that fix **load more comments** and **Reddit galleries** in **Sync for Reddit** and
 **Sync for Reddit Pro**, which broke when Reddit blocked `/api/morechildren` and `/api/info` for
-third-party clients.
+third-party clients. Other patches fix Redgifs and open YouTube links in the YouTube app, because Sync's built-in
+YouTube player no longer works.
 
 These patches are ported from [notBrian2/revanced-rif-fixes](https://github.com/notBrian2/revanced-rif-fixes)
 (written for rif is fun) and adapted to Sync's Volley-based networking code. Use them with the Sync patches from
@@ -80,8 +81,8 @@ the `/info` endpoint Sync calls (*Error connecting to Redgifs*). Both change the
 
 This is Sync's final release. The free and Pro builds have the same code but different obfuscated names
 (for example `y8/q.b()` vs `j8/q.c()`), so the patches find their targets by the source file names Sync keeps
-(`OAuthGalleryRequest.java`, `OAuthCommentsMoreRequest.java`, `CommentsPresenterImpl.java`) plus strings and
-method signatures, never by obfuscated names.
+(`OAuthGalleryRequest.java`, `OAuthCommentsMoreRequest.java`, `CommentsPresenterImpl.java`, `LinkHandler.java`,
+`LinkHelper.java`) plus strings and method signatures, never by obfuscated names.
 
 ### Known limitations
 
@@ -172,6 +173,9 @@ extensions/syncforreddit/                    Extension module, built to extensio
   src/main/java/app/syncfixes/extension/syncforreddit/
     FixLoadMoreCommentsPatch.java            Builds the /comments request, converts its reply
     FixGalleriesPatch.java                   Rewrites the gallery URL, unwraps its reply
+    FixRedgifsApiPatch.java                  OkHttp interceptor for the Redgifs API
+    OpenYouTubeInAppPatch.java               Opens YouTube links with Android, not Sync's player
+    YouTubeLinks.java                        Cleans up YouTube links for the YouTube app
     Responses.java                           Shared Volley response helpers
   stub/                                      Compile-only Volley stubs (Sync ships Volley unobfuscated)
 patches/src/main/kotlin/app/syncfixes/patches/syncforreddit/
@@ -181,14 +185,20 @@ patches/src/main/kotlin/app/syncfixes/patches/syncforreddit/
   fix/comments/FixLoadMoreCommentsPatch.kt   Bytecode hooks for "load more comments"
   fix/gallery/Fingerprints.kt                Targets for galleries
   fix/gallery/FixGalleriesPatch.kt           Bytecode hooks for galleries
+  fix/redgifs/Fingerprints.kt                Targets for Redgifs
+  fix/redgifs/FixRedgifsApiPatch.kt          Bytecode hooks for Redgifs
+  fix/youtube/Fingerprints.kt                Targets for YouTube links
+  fix/youtube/OpenYouTubeInAppPatch.kt       Bytecode hooks for YouTube links
+  ultra/Fingerprints.kt                      Targets for Sync Ultra
+  ultra/UnlockSyncUltraPatch.kt              Unlocks Sync Ultra
 ```
 
 The extension is stored in the patches file as `extensions/syncfixes/syncforreddit.rve`, not the default
 `extensions/syncforreddit.rve`. ReVanced Manager loads every enabled bundle with one class loader, which returns
 the first resource with a given name, so the path must not match another bundle's extension. Keep `EXTENSION` in
-`shared/Constants.kt` and `name` in `extensions/syncforreddit/build.gradle.kts` the same. The galleries, comments and
-Redgifs patches check that their extension class was merged before changing anything, so a collision fails the
-patch with `Extension class … is missing` instead of producing a broken app.
+`shared/Constants.kt` and `name` in `extensions/syncforreddit/build.gradle.kts` the same. The galleries, comments,
+Redgifs and YouTube patches check that their extension class was merged before changing anything, so a collision
+fails the patch with `Extension class … is missing` instead of producing a broken app.
 
 The Kotlin patches only insert calls; the logic lives in the Java extension, which is merged into the app.
 
@@ -228,6 +238,24 @@ client behind Sync's Volley requests. The patch finds that client by following t
    with a new token.
 3. `LinkHandler.getGfycatId` strips the query before the trailing slash, so links like
    `redgifs.com/watch/{id}/?92` no longer give an empty id.
+
+**Open YouTube in the YouTube app** (based on
+[TheLastWallaby/revanced-redditsync#60](https://github.com/TheLastWallaby/revanced-redditsync/issues/60)) replaces
+Sync's built-in YouTube player. That player (`CustomYouTubeVideoActivity`) is built on Google's retired YouTube
+Android Player API, which doesn't play anything itself: it hands playback to a service in the YouTube app that
+current YouTube apps no longer provide. It shows *An error occurred while initializing the YouTube player* or a
+YouTube playback error, even with YouTube installed. Unticking **Settings → Link handling → YouTube videos** in an
+unpatched Sync works around it the same way.
+
+1. `LinkHandler`'s YouTube link handler opens every link with a plain `ACTION_VIEW`, so Android opens it in the
+   YouTube app if it's installed and enabled, and in the browser otherwise. Sync's **YouTube videos** setting no
+   longer has any effect.
+2. `LinkHelper`'s link router also sends single videos that Sync's own YouTube check rejects to that handler, so
+   Shorts, `youtube-nocookie.com` embeds and watch links containing "playlist" open in the YouTube app instead of
+   Sync's browser. Channels, playlist pages and other YouTube pages keep Sync's handling.
+3. The link is cleaned up where the YouTube app couldn't take it as it is: a missing scheme gets `https://`, the
+   scheme and host become lower case, `m.youtube.com` becomes `www.youtube.com`, Reddit's escaped `&amp;` becomes
+   `&`, and embed links become a standard watch link with the video id, timestamp, `list` and `index` kept.
 
 ## 🚀 Releasing
 

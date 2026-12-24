@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-24T01:48:54",
-  "description": "## [1.1.0-dev.1](https://github.com/definiteform/sync-reddit-fixes/compare/v1.0.1...v1.1.0-dev.1) (2026-12-24)\n\n### ✨ New Features\n\n* Open YouTube links in the YouTube app ([ec189fa](https://github.com/definiteform/sync-reddit-fixes/commit/ec189facae02ef48aceb4a82261dac0e32ce2048))",
-  "download_url": "https://github.com/definiteform/sync-reddit-fixes/releases/download/v1.1.0-dev.1/patches-1.1.0-dev.1.rvp",
+  "created_at": "2026-12-24T01:54:59",
+  "description": "## [1.1.0](https://github.com/definiteform/sync-reddit-fixes/compare/v1.0.1...v1.1.0) (2026-12-24)\n\n### ✨ New Features\n\n* Open YouTube links in the YouTube app ([ec189fa](https://github.com/definiteform/sync-reddit-fixes/commit/ec189facae02ef48aceb4a82261dac0e32ce2048))",
+  "download_url": "https://github.com/definiteform/sync-reddit-fixes/releases/download/v1.1.0/patches-1.1.0.rvp",
   "signature_download_url": "",
-  "version": "1.1.0-dev.1"
+  "version": "1.1.0"
 }
